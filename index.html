@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Permutations and Combinations</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Permutations and Combinations</h1>
+  <p>الترتيب والاختيار، وبالتكرار، والطاولة المستديرة، وترتيب حروف كلمة فيها تكرار</p>
+</header>
+<main>
+
+<section>
+  <h2>1) ترتيب واختيار</h2>
+  <div class="grid">
+    <div><label for="n1">عدد العناصر n</label><input id="n1" value="5"></div>
+    <div><label for="r1">المختار r</label><input id="r1" value="2"></div>
+  </div>
+  <button onclick="runBoth()">احسب</button>
+  <div id="bothout"></div>
+  <p class="hint">الترتيب nPr = n! ÷ (n−r)! بيهم الترتيب، والاختيار nCr = n! ÷ (r!(n−r)!) مش بيهم الترتيب، فالأول دايماً أكبر أو يساوي التاني.</p>
+</section>
+
+<section>
+  <h2>2) بالتكرار والطاولة المستديرة</h2>
+  <div class="grid">
+    <div><label for="n2">عدد العناصر n</label><input id="n2" value="3"></div>
+    <div><label for="r2">المختار r</label><input id="r2" value="2"></div>
+    <div><label for="seats">عدد الأشخاص على الطاولة</label><input id="seats" value="4"></div>
+  </div>
+  <button onclick="runRep()">احسب</button>
+  <div id="repout"></div>
+  <p class="hint">بالتكرار: الترتيب = n^r، والاختيار = C(n+r−1, r). وعلى الطاولة المستديرة الترتيب = (n−1)! لأن الدوران مش بيفرق.</p>
+</section>
+
+<section>
+  <h2>3) ترتيب حروف كلمة</h2>
+  <div class="grid">
+    <div><label for="word">الكلمة</label><input id="word" value="MISS"></div>
+    <div><label for="fixed">حرف يبدأ به الترتيب</label><input id="fixed" value="M"></div>
+  </div>
+  <button onclick="runWord()">احسب</button>
+  <div id="wordout"></div>
+  <p class="hint">لو فيه حرف متكرر بنقسم على مضروب عدده: MISS فيها حرفان S، فالترتيب = 4! ÷ 2! = 12.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Permutations and Combinations. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function txt(id){return document.getElementById(id).value;}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runBoth(){
+  try{
+    var n=num('n1'),r=num('r1');
+    var perms=PermComb.permutations(n,r), combs=PermComb.combinations(n,r);
+    document.getElementById('bothout').innerHTML='<table>'+
+      row('الترتيب nPr',String(perms))+
+      row('الاختيار nCr',String(combs))+
+      row('الفرق بينهما',String(perms-combs))+
+      row('n!',String(PermComb.factorial(n)))+
+      '</table>'+
+      '<p class="big">الترتيب <span class="ltr">'+perms+'</span> والاختيار <span class="ltr">'+combs+'</span></p>';
+  }catch(e){fail('bothout',e);}
+}
+function runRep(){
+  try{
+    var n=num('n2'),r=num('r2');
+    document.getElementById('repout').innerHTML='<table>'+
+      row('ترتيب بالتكرار',String(PermComb.permutationsWithRepetition(n,r)))+
+      row('اختيار بالتكرار',String(PermComb.combinationsWithRepetition(n,r)))+
+      row('ترتيب الطاولة المستديرة',String(PermComb.roundTable(num('seats'))))+
+      '</table>';
+  }catch(e){fail('repout',e);}
+}
+function runWord(){
+  try{
+    var w=txt('word').trim();
+    var a=PermComb.arrangementsOfLetters(w);
+    var html='<table>'+
+      row('عدد الحروف',String(a.letters))+
+      row('عدد الترتيبات',String(a.total))+
+      row('الحروف المتكررة',a.repeats.length? a.repeats.map(function(x){return x.letter+' × '+x.count;}).join(' , ') : 'مفيش')+
+      '</table>';
+    var fixed=txt('fixed').trim();
+    if(fixed!==''){
+      try{
+        var f=PermComb.fixing(w,{startsWith:fixed});
+        html+=row('تبدأ بـ '+fixed,String(f.count));
+      }catch(err){html+='<p class="hint">'+err.message+'</p>';}
+    }
+    document.getElementById('wordout').innerHTML=html;
+  }catch(e){fail('wordout',e);}
+}
+</script>
+</html>
