@@ -110,7 +110,7 @@ function runWord(){
     if(fixed!==''){
       try{
         var f=PermComb.fixing(w,{startsWith:fixed});
-        html+=row('تبدأ بـ '+fixed,String(f.count));
+        html+=row('عدد الترتيبات التي تبدأ بالحرف المختار',fixed+' : '+f.count);
       }catch(err){html+='<p class="hint">'+err.message+'</p>';}
     }
     document.getElementById('wordout').innerHTML=html;
